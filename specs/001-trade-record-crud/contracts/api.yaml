@@ -1,0 +1,482 @@
+openapi: 3.0.3
+info:
+  title: 股票交易记录管理系统 API
+  description: 股票交易记录增删改查 RESTful API
+  version: 1.0.0
+  contact:
+    name: Trade-Kit Team
+
+servers:
+  - url: http://localhost:8000/api
+    description: 开发服务器
+
+tags:
+  - name: Trade Records
+    description: 交易记录管理
+
+paths:
+  /trade-records:
+    get:
+      tags:
+        - Trade Records
+      summary: 获取交易记录列表
+      description: 支持分页、筛选、排序
+      operationId: listTradeRecords
+      parameters:
+        - name: page
+          in: query
+          description: 页码（从1开始）
+          required: false
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: page_size
+          in: query
+          description: 每页数量
+          required: false
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+        - name: direction
+          in: query
+          description: 交易方向筛选
+          required: false
+          schema:
+            type: string
+            enum: [buy, sell]
+        - name: stock_code
+          in: query
+          description: 股票代码（支持模糊查询）
+          required: false
+          schema:
+            type: string
+            maxLength: 20
+        - name: stock_name
+          in: query
+          description: 股票名称（支持模糊查询）
+          required: false
+          schema:
+            type: string
+            maxLength: 50
+        - name: start_date
+          in: query
+          description: 开始日期
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          description: 结束日期
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 成功返回交易记录列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeRecordListResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Trade Records
+      summary: 创建交易记录
+      description: 录入新的股票交易记录
+      operationId: createTradeRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TradeRecordCreate'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeRecordResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /trade-records/{id}:
+    get:
+      tags:
+        - Trade Records
+      summary: 获取单条交易记录
+      description: 根据ID获取交易记录详情
+      operationId: getTradeRecord
+      parameters:
+        - name: id
+          in: path
+          description: 交易记录ID
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功返回交易记录详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeRecordResponse'
+        '404':
+          description: 记录不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Trade Records
+      summary: 更新交易记录
+      description: 修改已存在的交易记录
+      operationId: updateTradeRecord
+      parameters:
+        - name: id
+          in: path
+          description: 交易记录ID
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TradeRecordUpdate'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TradeRecordResponse'
+        '400':
+          description: 请求参数错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 记录不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Trade Records
+      summary: 删除交易记录
+      description: 删除指定的交易记录
+      operationId: deleteTradeRecord
+      parameters:
+        - name: id
+          in: path
+          description: 交易记录ID
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: 删除成功
+        '404':
+          description: 记录不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: 服务器内部错误
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    TradeDirection:
+      type: string
+      enum: [buy, sell]
+      description: 交易方向
+
+    TradeRecordCreate:
+      type: object
+      required:
+        - trade_date
+        - trade_time
+        - direction
+        - stock_code
+        - stock_name
+        - price
+        - quantity
+      properties:
+        trade_date:
+          type: string
+          format: date
+          description: 交易日期
+          example: "2026-03-20"
+        trade_time:
+          type: string
+          format: time
+          description: 交易时间
+          example: "09:30:00"
+        direction:
+          $ref: '#/components/schemas/TradeDirection'
+        stock_code:
+          type: string
+          maxLength: 20
+          description: 股票代码
+          example: "600036"
+        stock_name:
+          type: string
+          maxLength: 50
+          description: 股票名称
+          example: "招商银行"
+        price:
+          type: number
+          format: decimal
+          minimum: 0.01
+          description: 成交价格
+          example: 35.50
+        quantity:
+          type: integer
+          minimum: 1
+          description: 成交数量
+          example: 100
+        commission:
+          type: number
+          format: decimal
+          minimum: 0
+          description: 交易佣金
+          example: 5.00
+        stamp_tax:
+          type: number
+          format: decimal
+          minimum: 0
+          description: 印花税
+          example: 3.55
+        transfer_fee:
+          type: number
+          format: decimal
+          minimum: 0
+          description: 过户费
+          example: 0.35
+        remark:
+          type: string
+          maxLength: 200
+          description: 备注
+          example: "长期持有"
+
+    TradeRecordUpdate:
+      type: object
+      properties:
+        trade_date:
+          type: string
+          format: date
+        trade_time:
+          type: string
+          format: time
+        direction:
+          $ref: '#/components/schemas/TradeDirection'
+        stock_code:
+          type: string
+          maxLength: 20
+        stock_name:
+          type: string
+          maxLength: 50
+        price:
+          type: number
+          format: decimal
+          minimum: 0.01
+        quantity:
+          type: integer
+          minimum: 1
+        commission:
+          type: number
+          format: decimal
+          minimum: 0
+        stamp_tax:
+          type: number
+          format: decimal
+          minimum: 0
+        transfer_fee:
+          type: number
+          format: decimal
+          minimum: 0
+        remark:
+          type: string
+          maxLength: 200
+
+    TradeRecordResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 记录ID
+          example: 1
+        trade_date:
+          type: string
+          format: date
+          description: 交易日期
+        trade_time:
+          type: string
+          format: time
+          description: 交易时间
+        direction:
+          $ref: '#/components/schemas/TradeDirection'
+        stock_code:
+          type: string
+          description: 股票代码
+        stock_name:
+          type: string
+          description: 股票名称
+        price:
+          type: number
+          format: decimal
+          description: 成交价格
+        quantity:
+          type: integer
+          description: 成交数量
+        commission:
+          type: number
+          format: decimal
+          nullable: true
+          description: 交易佣金
+        stamp_tax:
+          type: number
+          format: decimal
+          nullable: true
+          description: 印花税
+        transfer_fee:
+          type: number
+          format: decimal
+          nullable: true
+          description: 过户费
+        remark:
+          type: string
+          nullable: true
+          description: 备注
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新时间
+
+    TradeRecordListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TradeRecordResponse'
+        total:
+          type: integer
+          description: 总记录数
+          example: 100
+        page:
+          type: integer
+          description: 当前页码
+          example: 1
+        page_size:
+          type: integer
+          description: 每页数量
+          example: 10
+        total_pages:
+          type: integer
+          description: 总页数
+          example: 10
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 错误类型
+          example: "NotFoundError"
+        message:
+          type: string
+          description: 错误信息
+          example: "交易记录不存在"
+        detail:
+          type: string
+          nullable: true
+          description: 详细信息
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "ValidationError"
+        message:
+          type: string
+          example: "数据验证失败"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: "price"
+              message:
+                type: string
+                example: "成交价格必须大于0"

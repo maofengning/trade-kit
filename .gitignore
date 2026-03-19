@@ -2,6 +2,9 @@
 node_modules/
 .pnpm-store/
 .yarn/
+.venv/
+venv/
+env/
 
 # Build outputs
 dist/
@@ -10,7 +13,17 @@ out/
 *.egg-info/
 __pycache__/
 *.pyc
+*.pyo
 target/
+
+# TypeScript
+*.tsbuildinfo
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+data/
 
 # IDE and editors
 .idea/
@@ -37,6 +50,8 @@ logs/
 # Testing
 coverage/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Temporary files
 tmp/
