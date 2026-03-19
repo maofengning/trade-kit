@@ -1,13 +1,12 @@
 <!--
 Sync Impact Report:
-- Version change: 1.0.0 → 1.0.1 (PATCH - technology stack refinement)
+- Version change: 1.0.1 → 1.0.2 (PATCH - dependency management clarification)
 - Modified principles: None (no structural changes)
 - Added sections: None
 - Removed sections: None
 - Technology stack updates:
-  - Backend: Database → SQLite, ORM → SQLAlchemy (fixed)
-  - Frontend: UI → Element Plus, HTTP → Axios (fixed)
-  - API Documentation: Swagger (fixed)
+  - Backend: Added virtual environment requirement
+  - Backend: Added uv as dependency management tool
 - Templates requiring updates:
   ✅ plan-template.md - reviewed, no changes needed
   ✅ spec-template.md - reviewed, no changes needed
@@ -80,6 +79,8 @@ Sync Impact Report:
 - **API 文档**: Swagger (自动生成)
 - **测试**: pytest + pytest-asyncio
 - **代码规范**: Black + Ruff + mypy
+- **虚拟环境**: 必须创建独立虚拟环境 (推荐使用 `.venv/`)
+- **依赖管理**: 使用 uv 命令安装依赖
 
 ### 前端 (Frontend)
 
@@ -137,4 +138,4 @@ Sync Impact Report:
 - 复杂度增加必须有充分的理由和文档记录
 - 使用 `.specify/memory/` 目录下的文档作为运行时开发指导
 
-**Version**: 1.0.1 | **Ratified**: 2026-03-19 | **Last Amended**: 2026-03-19
+**Version**: 1.0.2 | **Ratified**: 2026-03-19 | **Last Amended**: 2026-03-20
