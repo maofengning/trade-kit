@@ -1,50 +1,140 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: 1.0.0 → 1.0.1 (PATCH - technology stack refinement)
+- Modified principles: None (no structural changes)
+- Added sections: None
+- Removed sections: None
+- Technology stack updates:
+  - Backend: Database → SQLite, ORM → SQLAlchemy (fixed)
+  - Frontend: UI → Element Plus, HTTP → Axios (fixed)
+  - API Documentation: Swagger (fixed)
+- Templates requiring updates:
+  ✅ plan-template.md - reviewed, no changes needed
+  ✅ spec-template.md - reviewed, no changes needed
+  ✅ tasks-template.md - reviewed, no changes needed
+- Follow-up TODOs: None
+-->
+
+# Trade-Kit Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. 前后端分离架构
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+项目必须严格遵循前后端分离架构:
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- 前端(Vue)和后端(Python)作为独立项目开发、测试和部署
+- 前后端通过 RESTful API 或 WebSocket 进行通信
+- API 契约优先:先定义 API 接口规范,再实现功能
+- 前端代码位于 `frontend/` 目录,后端代码位于 `backend/` 目录
+- 各端独立版本管理,通过 API 版本控制兼容性
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. API 契约优先
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+所有前后端交互必须遵循契约优先原则:
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- API 接口必须在实现前完成设计文档
+- 使用 Swagger (OpenAPI) 规范定义 API
+- 前后端各自按照契约独立开发,互不阻塞
+- 契约变更需要评审并更新版本号
+- 提供完整的 API 文档和示例
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. 测试驱动开发 (NON-NEGOTIABLE)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+测试优先原则强制执行:
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- TDD 流程:编写测试 → 测试失败 → 编写实现 → 测试通过 → 重构
+- 后端:使用 pytest 进行单元测试和集成测试
+- 前端:使用 Vitest/Jest 进行组件测试和端到端测试
+- 测试覆盖率要求:核心业务逻辑 ≥ 80%
+- 所有 PR 必须包含相关测试用例
+
+### IV. 代码质量与规范
+
+代码质量标准:
+
+- 后端遵循 PEP 8 规范,使用 Black 格式化,Ruff 检查
+- 前端遵循 ESLint + Prettier 规范
+- 类型提示:后端使用 Python Type Hints,前端使用 TypeScript
+- 代码审查:所有代码变更必须经过 Code Review
+- 提交信息遵循 Conventional Commits 规范
+
+### V. 安全性要求
+
+安全是第一优先级:
+
+- 敏感信息(密钥、密码)禁止硬编码,使用环境变量
+- 前端禁止存储敏感信息,所有认证由后端处理
+- API 必须实现认证和授权机制
+- 输入验证在前后端都要进行
+- 定期更新依赖,修复安全漏洞
+
+## Technology Stack
+
+### 后端 (Backend)
+
+- **语言**: Python 3.11+
+- **框架**: FastAPI
+- **数据库**: SQLite
+- **ORM**: SQLAlchemy
+- **API 文档**: Swagger (自动生成)
+- **测试**: pytest + pytest-asyncio
+- **代码规范**: Black + Ruff + mypy
+
+### 前端 (Frontend)
+
+- **框架**: Vue 3 + Composition API
+- **构建工具**: Vite
+- **状态管理**: Pinia
+- **路由**: Vue Router
+- **UI 组件库**: Element Plus
+- **HTTP 客户端**: Axios
+- **测试**: Vitest + Vue Test Utils + Playwright
+- **代码规范**: ESLint + Prettier
+- **语言**: TypeScript
+
+### 通用工具
+
+- **版本控制**: Git
+- **容器化**: Docker / Docker Compose
+- **API 文档**: Swagger / OpenAPI
+- **CI/CD**: GitHub Actions / GitLab CI
+
+## Development Workflow
+
+### 分支管理
+
+- `main`: 生产环境分支,受保护
+- `develop`: 开发主分支
+- `feature/*`: 功能分支,从 develop 创建
+- `hotfix/*`: 紧急修复分支,从 main 创建
+
+### 开发流程
+
+1. 从 develop 创建 feature 分支
+2. 编写测试用例 (TDD)
+3. 实现功能代码
+4. 本地测试通过
+5. 提交 PR,等待 Code Review
+6. Review 通过后合并到 develop
+7. 定期从 develop 发布到 main
+
+### 质量门禁
+
+- 所有测试必须通过
+- 代码覆盖率达标
+- 无高危安全漏洞
+- Code Review 通过
+- 构建成功
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+本宪章作为项目开发的最高准则:
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- 所有开发活动必须遵守本宪章规定
+- 宪章修订需要团队讨论并达成共识
+- 任何违反宪章的代码将被拒绝合并
+- 复杂度增加必须有充分的理由和文档记录
+- 使用 `.specify/memory/` 目录下的文档作为运行时开发指导
+
+**Version**: 1.0.1 | **Ratified**: 2026-03-19 | **Last Amended**: 2026-03-19
